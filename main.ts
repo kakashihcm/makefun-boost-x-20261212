@@ -38,6 +38,8 @@ const pattern = /^https:\/\/(?:x|twitter)\.com\/(\w+)\/status\/(\d+)$/;
 const seen = new Set<string>();
 const handles = new Set<string>();
 const clean: string[] = [];
+// Saturday round: four fresh quotes, one account, no duplicates.
+const roundLabel = 'fifth';
 
 for (const entry of posts) {
   if (typeof entry !== 'string') stop('post entries must be strings');
@@ -58,5 +60,5 @@ writeFileSync(
   `${JSON.stringify({ posts: clean }, null, 2)}\n`,
 );
 console.log(
-  `boost-x fifth entry: ${clean.length} posts from @${[...handles][0]} ready`,
+  `boost-x ${roundLabel} entry: ${clean.length} posts from @${[...handles][0]} ready`,
 );
