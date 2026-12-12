@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const expectedPosts = 4;
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 function stop(reason: string): never {
@@ -40,7 +41,6 @@ const handles = new Set<string>();
 const clean: string[] = [];
 // Saturday round: four fresh quotes, one account, no duplicates.
 const roundLabel = 'fifth';
-const expectedPosts = 4;
 
 for (const entry of posts) {
   if (typeof entry !== 'string') stop('post entries must be strings');
