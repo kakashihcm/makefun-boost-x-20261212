@@ -30,7 +30,7 @@ const posts =
     ? (data as { posts: unknown }).posts
     : stop('POSTS.json must hold a "posts" array');
 
-if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
+if (!Array.isArray(posts) || posts.length < 1 || posts.length > expectedPosts) {
   stop('need one to four post URLs');
 }
 
@@ -40,6 +40,7 @@ const handles = new Set<string>();
 const clean: string[] = [];
 // Saturday round: four fresh quotes, one account, no duplicates.
 const roundLabel = 'fifth';
+const expectedPosts = 4;
 
 for (const entry of posts) {
   if (typeof entry !== 'string') stop('post entries must be strings');
