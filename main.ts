@@ -1,6 +1,8 @@
 // Boost X fifth round: check the four live quote-post URLs, then copy
 // them into the output directory for the house. Node 22, stdlib only.
 // Posted early Saturday morning, pre-approved the night before.
+// Round five keeps the same discipline: original words on every quote,
+// originals liked, nothing touched until the results land.
 //
 // Local dry run:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
