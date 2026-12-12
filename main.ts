@@ -40,6 +40,7 @@ const seen = new Set<string>();
 const handles = new Set<string>();
 const clean: string[] = [];
 // Saturday round: four fresh quotes, one account, no duplicates.
+// Harbor Relay runs the same playbook as the rounds before it.
 const roundLabel = 'fifth';
 
 for (const entry of posts) {
