@@ -1,66 +1,59 @@
-// Boost X fifth round: check the four live quote-post URLs, then copy
-// them into the output directory for the house. Node 22, stdlib only.
-// Posted early Saturday morning, pre-approved the night before.
-// Round five keeps the same discipline: original words on every quote,
-// originals liked, nothing touched until the results land.
+// Harbor Relay — Boost X round five, posted early Saturday morning.
+// Reads POSTS.json, sanity-checks the four quote-post addresses, and
+// copies them into the output folder. Plain Node, no dependencies.
 //
-// Local dry run:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// Try it locally:
+//   MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const expectedPosts = 4;
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const sourceDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const targetDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const maxPosts = 4;
 
-function stop(reason: string): never {
-  console.error(`boost-x fifth entry: ${reason}`);
+function bail(message: string): never {
+  console.error(`harbor relay: ${message}`);
   process.exit(1);
 }
 
-let data: unknown;
+let parsed: unknown;
 try {
-  data = JSON.parse(readFileSync(join(botDir, 'POSTS.json'), 'utf8'));
+  parsed = JSON.parse(readFileSync(join(sourceDir, 'POSTS.json'), 'utf8'));
 } catch {
-  stop('POSTS.json unreadable or invalid JSON');
+  bail('POSTS.json could not be read as JSON');
 }
 
-const posts =
-  data !== null && typeof data === 'object' && 'posts' in data
-    ? (data as { posts: unknown }).posts
-    : stop('POSTS.json must hold a "posts" array');
+const list =
+  parsed !== null && typeof parsed === 'object' && 'posts' in parsed
+    ? (parsed as { posts: unknown }).posts
+    : bail('POSTS.json needs a "posts" list');
 
-if (!Array.isArray(posts) || posts.length < 1 || posts.length > expectedPosts) {
-  stop('need one to four post URLs');
+if (!Array.isArray(list) || list.length === 0 || list.length > maxPosts) {
+  bail('expected between one and four post addresses');
 }
 
-const pattern = /^https:\/\/(?:x|twitter)\.com\/(\w+)\/status\/(\d+)$/;
-const seen = new Set<string>();
-const handles = new Set<string>();
-const clean: string[] = [];
-// Saturday round: four fresh quotes, one account, no duplicates.
-// Harbor Relay runs the same playbook as the rounds before it.
-const roundLabel = 'fifth';
+const statusPattern = /^https:\/\/(?:x|twitter)\.com\/(\w+)\/status\/(\d+)$/;
+const ids = new Set<string>();
+const authors = new Set<string>();
+const kept: string[] = [];
 
-for (const entry of posts) {
-  if (typeof entry !== 'string') stop('post entries must be strings');
-  const url = entry.trim();
-  const match = pattern.exec(url);
-  if (!match) stop(`not a status URL: ${url}`);
-  if (seen.has(match[2])) stop(`duplicate post ${match[2]}`);
-  seen.add(match[2]);
-  handles.add(match[1].toLowerCase());
-  clean.push(url);
+for (const item of list) {
+  if (typeof item !== 'string') bail('every post entry must be text');
+  const address = item.trim();
+  const found = statusPattern.exec(address);
+  if (!found) bail(`not a post address: ${address}`);
+  if (ids.has(found[2])) bail(`post ${found[2]} appears twice`);
+  ids.add(found[2]);
+  authors.add(found[1].toLowerCase());
+  kept.push(address);
 }
 
-if (handles.size !== 1) stop('all posts must come from one X account');
+if (authors.size !== 1) bail('all four posts must share one author');
 
-mkdirSync(outDir, { recursive: true });
+mkdirSync(targetDir, { recursive: true });
 writeFileSync(
-  join(outDir, 'POSTS.json'),
-  `${JSON.stringify({ posts: clean }, null, 2)}\n`,
+  join(targetDir, 'POSTS.json'),
+  `${JSON.stringify({ posts: kept }, null, 2)}\n`,
 );
-console.log(
-  `boost-x ${roundLabel} entry: ${clean.length} posts from @${[...handles][0]} ready`,
-);
+console.log(`harbor relay: ${kept.length} posts by @${[...authors][0]} ready`);
